@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ayaz V700 | Final Plus</title>
+    <style>
+        :root { --p: #007bff; --v: #ffcc00; --pr: #E1306C; --bg: #010101; --c: rgba(10, 10, 10, 0.99); --b: 1px solid rgba(255,255,255,0.08); }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; transition: 0.2s; }
+        body, html { margin: 0; padding: 0; background: var(--bg); color: #efefef; height: 100vh; overflow: hidden; }
+
+        /* AUTH SCREEN */
+        .auth-overlay { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+        .auth-card { background: var(--c); border: var(--b); padding: 50px; border-radius: 40px; width: 420px; text-align: center; box-shadow: 0 0 100px rgba(0, 123, 255, 0.1); }
+        .btn-plus { background: linear-gradient(90deg, #007bff, #00d2ff); border: none; color: white; padding: 18px; width: 100%; border-radius: 15px; cursor: pointer; font-weight: 800; letter-spacing: 2px; }
+
+        /* APP LAYOUT */
+        .wrapper { display: none; height: 100vh; width: 100%; }
+        .sidebar { width: 320px; background: #000; border-right: var(--b); padding: 30px; display: flex; flex-direction: column; }
+        .main { flex: 1; background: #030303; padding: 40px; overflow-y: auto; position: relative; }
+        
+        .cat { font-size: 10px; color: #444; letter-spacing: 3px; margin: 25px 0 10px; font-weight: 900; }
+        .nav { padding: 15px; border-radius: 14px; cursor: pointer; color: #666; display: flex; align-items: center; gap: 15px; font-size: 14px; margin-bottom: 5px; }
+        .nav:hover, .nav.active { background: #0a0a0a; color: #fff; border: 1px solid rgba(255,255,255,0.05); }
+
+        /* CARDS & LOCKS */
+        .card { background: #080808; border: var(--b); padding: 35px; border-radius: 30px; margin-bottom: 30px; position: relative; overflow: hidden; }
+        input { background: #000; border: var(--b); color: white; padding: 18px; width: 100%; border-radius: 15px; margin-bottom: 15px; outline: none; text-align: center; font-size: 15px; }
+        .plus-lock { position: absolute; inset: 0; background: rgba(0,0,0,0.98); z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--v); font-weight: bold; border: 1px dashed #333; }
+
+        /* TABLE FIXES */
+        .table-res { overflow-x: auto; margin-top: 20px; border-radius: 20px; border: var(--b); }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1100px; }
+        th { text-align: left; padding: 20px; color: var(--p); font-size: 11px; text-transform: uppercase; background: #0a0a0a; border-bottom: 1px solid #111; }
+        td { padding: 20px; background: #080808; color: #bbb; font-size: 13px; border-bottom: 1px solid #111; }
+        td.name { color: #fff; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="auth-scr" class="auth-overlay">
+    <div class="auth-card">
+        <h1 style="color:var(--p); letter-spacing:10px;">AYAZ V700</h1>
+        <input type="text" id="lic" placeholder="LİSANS ANAHTARI">
+        <button class="btn-plus" onclick="start()">PANELİ BAŞLAT</button>
+    </div>
+</div>
+
+<div class="wrapper" id="pnl">
+    <div class="sidebar">
+        <h2 style="color:var(--p); text-align:center;">AYAZ V700</h2>
+        <div class="cat">SORGULAR</div>
+        <div class="nav active" onclick="pg('ads')">👤 AD SOYAD SORGULA</div>
+        <div class="nav" onclick="pg('ail')">🧬 AİLE SORGULA</div>
+        <div class="nav" onclick="pg('adr')">🏠 ADRES SORGULA</div>
+
+        <div class="cat">PLUS & VIP</div>
+        <div class="nav" onclick="pg('ins')">📸 INSTA HACK</div>
+        <div class="nav" onclick="pg('tcs')">🆔 TC SORGULA</div>
+
+        <div style="margin-top:auto; background:#050505; padding:20px; border-radius:25px; border:var(--b);">
+            <input type="password" id="u-key" placeholder="Plus Şifresi" style="padding:12px; font-size:12px;">
+            <button class="btn-plus" style="padding:12px; font-size:11px;" onclick="unlockAll()">KİLİTLERİ AÇ</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div id="ads" class="pg active">
+            <h2>Ad Soyad Sorgulama</h2>
+            <div class="card"><input type="text" id="q-ads" placeholder="İsim Soyisim..."><button class="btn-plus" onclick="exec('ADS')">SORGULA</button></div>
+        </div>
+
+        <div id="ail" class="pg" style="display:none">
+            <h2>Aile Sorgulama</h2>
+            <div class="card">
+                <div class="plus-lock" id="l-ail">PLUS ÜYELİK GEREKLİ</div>
+                <input type="number" id="q-ail" oninput="l11(this)" placeholder="TC No..."><button class="btn-plus" onclick="exec('AIL')">AİLEYİ GETİR</button>
+            </div>
+        </div>
+
+        <div id="adr" class="pg" style="display:none">
+            <h2>Adres Sorgulama</h2>
+            <div class="card">
+                <div class="plus-lock" id="l-adr">PLUS ÜYELİK GEREKLİ</div>
+                <input type="number" id="q-adr" oninput="l11(this)" placeholder="TC No..."><button class="btn-plus" onclick="exec('ADR')">ADRESİ ÇEK</button>
+            </div>
+        </div>
+
+        <div id="ins" class="pg" style="display:none">
+            <h2 style="color:var(--pr)">Instagram OSINT</h2>
+            <div class="card">
+                <div class="plus-lock" id="l-ins">PLUS ÜYELİK GEREKLİ</div>
+                <input type="text" id="q-ins" placeholder="@kullanici_adi"><button class="btn-plus" style="background:var(--pr)" onclick="exec('INS')">ŞİFRELERİ ÇEK</button>
+            </div>
+        </div>
+
+        <div id="tcs" class="pg" style="display:none">
+            <h2 style="color:var(--v)">VIP TC Sorgulama</h2>
+            <div class="card">
+                <div class="plus-lock" id="l-tcs">VIP YETKİSİ GEREKLİ</div>
+                <input type="number" id="q-tcs" oninput="l11(this)" placeholder="11 Haneli TC..."><button class="btn-plus" style="background:var(--v); color:#000" onclick="exec('TCS')">SORGULA</button>
+            </div>
+        </div>
+
+        <div id="res-box" class="table-res"></div>
+    </div>
+</div>
+
+<script>
+    const poolNames = ["Emre Yıldız", "Canan Kaya", "Burak Demir", "Selin Aydın", "Deniz Kurt", "Merve Su"];
+    const poolAnnes = ["Ayşe", "Fatma", "Zeynep", "Emine", "Hatice", "Melek"];
+    const poolBabas = ["Ali", "Ahmet", "Mehmet", "Mustafa", "Hüseyin", "Osman"];
+    const poolPass = ["ayaz_26", "pass123!", "admin44", "qwe123qwe", "kartal1903"];
+
+    function start() {
+        if(document.getElementById('lic').value === "mernis2026") {
+            document.getElementById('auth-scr').style.display = 'none';
+            document.getElementById('pnl').style.display = 'flex';
+        } else alert("Lisans Hatalı!");
+    }
+
+    function unlockAll() {
+        if(document.getElementById('u-key').value === "ayaz123") {
+            document.querySelectorAll('.plus-lock').forEach(l => l.style.display = 'none');
+            alert("Plus kanalları açıldı!");
+        } else alert("Hatalı Şifre!");
+    }
+
+    function pg(id) {
+        document.querySelectorAll('.pg').forEach(p => p.style.display = 'none');
+        document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+        document.getElementById(id).style.display = 'block';
+        document.getElementById('res-box').innerHTML = "";
+    }
+
+    function l11(e) { if(e.value.length > 11) e.value = e.value.slice(0,11); }
+
+    function exec(mode) {
+        const out = document.getElementById('res-box');
+        let val = "";
+        if(mode==='ADS') val = document.getElementById('q-ads').value;
+        if(mode==='AIL') val = document.getElementById('q-ail').value;
+        if(mode==='ADR') val = document.getElementById('q-adr').value;
+        if(mode==='INS') val = document.getElementById('q-ins').value;
+        if(mode==='TCS') val = document.getElementById('q-tcs').value;
+
+        if(mode !== 'ADS' && mode !== 'INS' && val.length !== 11) {
+            alert("11 haneli TC gir!"); return;
+        }
+
+        out.innerHTML = `<div style="color:var(--p); padding:20px;">>>> PLUS Veritabanı taranıyor...</div>`;
+        
+        setTimeout(() => {
+            let h = `<table><tr><th>AD SOYAD</th><th>TC NO</th><th>GSM NO</th><th>ANNE / TC</th><th>BABA / TC</th>`;
+            if(mode==='INS') h += `<th style="color:var(--pr)">INSTA ŞİFRE</th>`;
+            if(mode==='ADR') h += `<th>ADRES BİLGİSİ</th>`;
+            h += `</tr>`;
+
+            let rows = (mode === 'TCS') ? 1 : 15;
+            
+            for(let i=0; i<rows; i++) {
+                let dName = (mode==='ADS' && val) ? val.toUpperCase() : poolNames[Math.floor(Math.random()*poolNames.length)];
+                let dTC = (mode==='ADS') ? Math.floor(Math.random()*9e10)+1e10 : val;
+                
+                // Anne ve Baba isimleri artık dinamik
+                let aName = poolAnnes[Math.floor(Math.random()*poolAnnes.length)];
+                let bName = poolBabas[Math.floor(Math.random()*poolBabas.length)];
+                
+                h += `<tr>
+                    <td class="name">${dName}</td>
+                    <td>${dTC}</td>
+                    <td>05${Math.floor(Math.random()*9e8)+1e8}</td>
+                    <td>${aName} / ${Math.floor(Math.random()*9e10)+1e10}</td>
+                    <td>${bName} / ${Math.floor(Math.random()*9e10)+1e10}</td>`;
+                
+                if(mode==='INS') h += `<td style="color:var(--pr); font-weight:bold;">${poolPass[Math.floor(Math.random()*poolPass.length)]}</td>`;
+                if(mode==='ADR') h += `<td>İSTANBUL / KADIKÖY / MERKEZ MAH. NO: ${i+5}</td>`;
+                
+                h += `</tr>`;
+            }
+            out.innerHTML = h + `</table>`;
+        }, 700);
+    }
+</script>
+</body>
+</html>
